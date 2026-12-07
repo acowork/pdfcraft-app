@@ -43,7 +43,7 @@ fn main() {
 const UI_SUBSETS: &[(&str, &str, &[&str])] =
     &[("PdfCraft UI Hans", "PDFCRAFT_UI_HANS_SUBSET", &["Hans", "Hant"]), ("PdfCraft UI Kore", "PDFCRAFT_UI_KORE_SUBSET", &["Kore"])];
 
-/// More `CraftFont` lines, for the interface faces a web build was handed as subsets.
+/// More `EmbeddedFace` lines, for the interface faces a web build was handed as subsets.
 ///
 /// On wasm the table keeps only the Japanese CJK face (BIZ UDPGothic) to stay inside the hosting
 /// limit, and it has no Korean face at all. BIZ has no simplified-only hanzi — `们`, `这`, `识` and
@@ -76,7 +76,7 @@ fn ui_subsets() -> String {
                 println!("cargo::rerun-if-changed={}", path.display());
                 let _ = writeln!(
                     out,
-                    "    CraftFont {{ family: {family:?}, style: \"Regular\", scripts: &[{}], bytes: include_bytes!({:?}) }},",
+                    "    EmbeddedFace {{ family: {family:?}, style: \"Regular\", scripts: &[{}], index: 0, bytes: include_bytes!({:?}), role: Some(\"ui\") }},",
                     scripts.join(", "),
                     path.display().to_string(),
                 );
