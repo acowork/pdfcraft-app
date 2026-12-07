@@ -89,6 +89,7 @@ fn main() {
                         bridge.listen(opens.clone());
                         app.host_save = Some(bridge.save_fn());
                         app.host_dirty = Some(bridge.dirty_fn());
+                        app.host_name = Some(bridge.name_fn());
                         bridge.post_ready();
                     } else if query_param("host").as_deref() == Some("parent") {
                         eframe::web_sys::console::warn_1(
@@ -208,6 +209,9 @@ mod host {
     #[derive(Clone)]
     pub struct Bridge {
         host: Rc<Host>,
+        /// The name the host stored the last save under, when it says one: a Save As renamed
+        /// the file there, or the host's library de-duplicated it.
+        stored_as: Rc<std::cell::RefCell<Option<String>>>,
     }
 
     impl Bridge {
@@ -216,7 +220,40 @@ mod host {
         /// another origin (messages only go to this origin, so the browser would drop every save
         /// without an error while the document showed as saved, #2167).
         pub fn connect(canvas: &web_sys::HtmlCanvasElement) -> Option<Self> {
-            Some(Self { host: Rc::new(Host::connect(APP, canvas)?) })
+            let host = Host::connect(APP, canvas)?;
+            let bridge = Self { host: Rc::new(host), stored_as: Rc::default() };
+            bridge.listen_stored_names(canvas);
+            Some(bridge)
+        }
+
+        /// The host answers a save with `saved` and the name the file ended up with. The host
+        /// crate's `Message::Saved` carries only the id, so the name is read from the event.
+        fn listen_stored_names(&self, canvas: &web_sys::HtmlCanvasElement) {
+            use wasm_bindgen::JsCast;
+            let stored_as = self.stored_as.clone();
+            let handler = wasm_bindgen::closure::Closure::<dyn FnMut(web_sys::Event)>::new(move |event: web_sys::Event| {
+                let name = js_sys::Reflect::get(&event, &wasm_bindgen::JsValue::from_str("detail"))
+                    .ok()
+                    .and_then(|detail| js_sys::Reflect::get(&detail, &wasm_bindgen::JsValue::from_str("name")).ok())
+                    .and_then(|name| name.as_string())
+                    .unwrap_or_default();
+                if !name.is_empty() {
+                    *stored_as.borrow_mut() = Some(name);
+                }
+            });
+            let target: &web_sys::EventTarget = canvas.as_ref();
+            // The canvas lives as long as the page: the listener has to as well.
+            let _ = target.add_event_listener_with_callback(
+                &craft_web_host::message_type(APP, "saved"),
+                handler.as_ref().unchecked_ref(),
+            );
+            handler.forget();
+        }
+
+        /// The name the host stored the document under, taken once: the app renames with it.
+        pub fn name_fn(&self) -> pdfcraft_ui_egui::HostNameFn {
+            let stored_as = self.stored_as.clone();
+            Box::new(move || stored_as.borrow_mut().take())
         }
 
         pub fn post_ready(&self) {

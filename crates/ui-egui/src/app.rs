@@ -431,6 +431,7 @@ impl PdfCraftApp {
             screen_mode_before_full_screen: Default::default(),
             host_save: None,
             host_dirty: None,
+            host_name: None,
             os_events: None,
             close_guard: None,
             close_guard_dialog: None,
@@ -886,6 +887,13 @@ impl PdfCraftApp {
             let dirty = self.work_at_risk();
             if let Some(report) = self.host_dirty.as_mut() {
                 report(dirty);
+            }
+        }
+        if let Some(name) = self.host_name.as_mut().and_then(|poll| poll()) {
+            // The page stores what this document saves: a name it chose is the file's own.
+            let front = self.pane_front(panes::Place::Main).and_then(|i| self.views.get(i)).map(|v| v.id);
+            if let Some(id) = front {
+                self.session.adopt_host_name(id, &name);
             }
         }
         // The browser asks before a reload or a tab close loses that work.

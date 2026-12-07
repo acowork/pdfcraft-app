@@ -103,6 +103,22 @@ impl Session {
         refreshed.inspect_err(|_| Self::show_released(doc))
     }
 
+    /// The host page that keeps the files stored document `id` under `name`: that file is the
+    /// document's own from now on, and the tab and window titles name it.
+    ///
+    /// Not a save: the bytes are already the host's, and nothing about them changes here.
+    pub fn adopt_host_name(&mut self, id: DocId, name: &str) {
+        let name = name.trim();
+        if name.is_empty() {
+            return;
+        }
+        let Ok(doc) = self.doc_mut(id) else { return };
+        doc.name = name.to_string();
+        if let Some(path) = doc.path.as_mut() {
+            *path = name.to_string();
+        }
+    }
+
     /// Enter the permissions (owner) password of a document opened with its user password,
     /// lifting its restrictions for this session (Acrobat asks for it before changing security).
     /// Not an edit: nothing is marked unsaved and there is no undo step. Undo and redo states

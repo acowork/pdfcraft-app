@@ -55,6 +55,8 @@ mod shown_boxes;
 pub use edit_text_ui::{CropMode, ImageSelection};
 mod editing;
 mod home;
+#[cfg(test)]
+mod host_name_tests;
 mod hotbar;
 mod panels;
 pub mod panes;
@@ -129,7 +131,7 @@ use dialogs::rename_ui;
 use dialogs::standards_ui;
 use dialogs::word_count_ui;
 pub use home::folders_ui;
-pub use hooks::{HostDirtyFn, HostSaveFn};
+pub use hooks::{HostDirtyFn, HostNameFn, HostSaveFn};
 use menus::tab_context;
 use panels::all_tools_ui;
 use panels::comments_panel;
@@ -571,6 +573,9 @@ pub struct PdfCraftApp {
     pub host_save: Option<HostSaveFn>,
     /// Reports unsaved work, or an open OCR review, to the embedding page (web, see [`HostDirtyFn`]).
     pub host_dirty: Option<HostDirtyFn>,
+    /// Asks the embedding page for the name it stored the last save under (web, see
+    /// [`HostNameFn`]): the document takes it, so the tabs and titles name the file it has.
+    pub host_name: Option<HostNameFn>,
     /// Requests from the operating system, polled at the start of every frame's logic (macOS Apple
     /// events: files opened from the Finder, Open With or the Dock, and quit).
     pub os_events: Option<Box<dyn Fn()>>,
