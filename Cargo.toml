@@ -185,7 +185,11 @@ unset_env = ["CRAFT_FONTS_DIR", "CRAFT_FONTS_REQUIRED", "CRAFT_I18N_DIR", "CRAFT
 krilla = { git = "https://github.com/storytold/craft-libs", rev = "9888a585552d872ec94734daf064f96a0a25c41e" }
 hayro = { git = "https://github.com/storytold/craft-libs", rev = "9888a585552d872ec94734daf064f96a0a25c41e" }
 hayro-interpret = { git = "https://github.com/storytold/craft-libs", rev = "9888a585552d872ec94734daf064f96a0a25c41e" }
-hayro-syntax = { git = "https://github.com/storytold/craft-libs", rev = "9888a585552d872ec94734daf064f96a0a25c41e" }
+# Local PdfCraft patch: wasm-safe DCTDecode. The tree is craft-libs 9888a58's own
+# vendor/hayro-syntax with only src/filter/dct.rs changed (progressive-frame refusal, the
+# output_buffer_size/decode_into unwraps, a 64 MiB decoded budget). Revert to the craft-libs
+# git rev once that landing is merged upstream.
+hayro-syntax = { path = "vendor/hayro-syntax" }
 hayro-jbig2 = { git = "https://github.com/storytold/craft-libs", rev = "9888a585552d872ec94734daf064f96a0a25c41e" }
 hayro-cmap = { git = "https://github.com/storytold/craft-libs", rev = "9888a585552d872ec94734daf064f96a0a25c41e" }
 hayro-postscript = { git = "https://github.com/storytold/craft-libs", rev = "9888a585552d872ec94734daf064f96a0a25c41e" }

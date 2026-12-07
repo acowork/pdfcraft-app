@@ -4406,7 +4406,6 @@ source = "git+https://github.com/storytold/craft-libs?rev=9888a585552d872ec94734
 [[package]]
 name = "hayro-syntax"
 version = "0.7.2"
-source = "git+https://github.com/storytold/craft-libs?rev=9888a585552d872ec94734daf064f96a0a25c41e#9888a585552d872ec94734daf064f96a0a25c41e"
 dependencies = [
  "flate2",
  "hayro-ccitt",
@@ -7020,6 +7019,7 @@ dependencies = [
  "js-sys",
  "pdfcraft-ui-egui",
  "serde_json",
+ "wasm-bindgen",
  "wasm-bindgen-futures",
  "web-sys",
 ]
