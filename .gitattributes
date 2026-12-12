@@ -1,18 +1,16 @@
-# Every checkout is byte-identical to the repository: no line-ending conversion, ever.
-# Windows checkouts default to core.autocrlf=true, which rewrote signed PDFs (breaking their
-# signatures) and assets whose SHA-256 ATTRIBUTION.toml records (cargo xtask assets).
-* -text
+# A shell script with CRLF line endings does not run on macOS: bash reads
+# `set -euo pipefail\r` and answers "invalid option name". Pin the types that are
+# executed or parsed to LF, whatever the checkout machine's autocrlf says.
+*.sh    text eol=lf
+*.py    text eol=lf
+*.yml   text eol=lf
+*.yaml  text eol=lf
+*.toml  text eol=lf
+*.rev   text eol=lf
 
-# The craft-i18n pin: CI and the build read it as one SHA, so it stays LF everywhere (readers trim it too).
-craft-i18n.rev text eol=lf
-
-# Not text at all: no textual diffs or merges either.
-*.pdf binary
-*.p12 binary
-*.pfb binary
-*.ttf binary
-*.icc binary
-*.icns binary
-*.ico binary
-*.png binary
-*.brotli binary
+# Image payloads keep whatever bytes they have.
+*.tiff  binary
+*.png   binary
+*.ico   binary
+*.icns  binary
+*.DS_Store binary
